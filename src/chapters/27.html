@@ -22,14 +22,46 @@
 <section id="causal" aria-labelledby="s-causal"><h2 id="s-causal">传递熵与因果推断</h2><p>互信息是对称的，但因果是不对称的：火灾引起烟雾，烟雾不引起火灾。Schreiber 在 2000 年提出<strong>传递熵（transfer entropy）</strong>来度量有向信息流：</p><div class="math-equation" role="group" aria-label="传递熵定义"><div class="math-scroll" tabindex="0" role="region" aria-label="传递熵定义，可横向滚动"><math display="block" aria-label="从 Y 到 X 的传递熵等于在给定 X 的过去历史的条件下，X 的未来与 Y 的过去之间的条件互信息"><msub><mi>T</mi><mrow><mi>Y</mi><mo>→</mo><mi>X</mi></mrow></msub><mo>=</mo><mi>I</mi><mo>(</mo><msub><mi>X</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>;</mo><msubsup><mi>Y</mi><mi>t</mi><mrow><mo>(</mo><mi>k</mi><mo>)</mo></mrow></msubsup><mo>∣</mo><msubsup><mi>X</mi><mi>t</mi><mrow><mo>(</mo><mi>l</mi><mo>)</mo></mrow></msubsup><mo>)</mo></math></div><div class="eq-label">(27.2)</div></div><p>读作：在已知 X 自身历史的条件下，Y 的过去对 X 未来的<strong>额外</strong>预测能力增加了多少。T_{Y→X}>0 表示 Y 到 X 有信息流动。</p><figure><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="te27t te27d" viewBox="0 0 920 300"><title id="te27t">传递熵度量有向预测信息流</title><desc id="te27d">左侧为 X 与 Y 两条时间序列，Y 的过去指向 X 的未来（红色实线），X 的过去指向 Y 的未来（青色虚线）。传递熵 T(Y→X) 度量在已知 X 自身历史的条件下，Y 的过去对 X 未来的额外预测能力；它不等于因果，只表示有向预测信息流。</desc><rect x="1" y="1" width="918" height="298" rx="18" stroke="#dce8e4" stroke-width="1.5" fill="#fbfdfb"/><text x="28" y="36" font-family="system-ui,'PingFang SC',sans-serif" fill="#203035" font-size="20" font-weight="750">传递熵：有向的预测信息流</text><g font-family="system-ui,'PingFang SC',sans-serif" font-size="14"><rect x="120" y="90" width="120" height="44" rx="10" fill="#eef7f4" stroke="#147f80"/><text x="180" y="117" text-anchor="middle">X 的过去 Xₜ</text><rect x="620" y="90" width="120" height="44" rx="10" fill="#eef7f4" stroke="#147f80"/><text x="680" y="117" text-anchor="middle">X 的未来 Xₜ₊₁</text><rect x="120" y="200" width="120" height="44" rx="10" fill="#fff6ef" stroke="#d06d4d"/><text x="180" y="227" text-anchor="middle">Y 的过去 Yₜ</text><rect x="620" y="200" width="120" height="44" rx="10" fill="#fff6ef" stroke="#d06d4d"/><text x="680" y="227" text-anchor="middle">Y 的未来 Yₜ₊₁</text></g><path d="M240 240C400 240 430 112 618 112" fill="none" stroke="#d06d4d" stroke-width="2.5" marker-end="url(#a27b)"/><text x="430" y="150" font-family="system-ui,'PingFang SC',sans-serif" fill="#d06d4d" font-size="13">T(Y→X)：额外预测力</text><path d="M240 100C400 100 430 218 618 218" fill="none" stroke="#147f80" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#a27b)"/><text x="430" y="255" font-family="system-ui,'PingFang SC',sans-serif" fill="#147f80" font-size="13">T(X→Y)</text><defs><marker id="a27b" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="#9fb4b0"/></marker></defs></svg><figcaption>传递熵度量两个方向上的预测信息流：T(Y→X) 用的是 Y 的过去对 X 未来的额外预测力，需要条件于 X 自身的历史。</figcaption></figure><div class="note warning"><strong>传递熵 ≠ 因果关系。</strong>它度量的只是预测信息流，而预测信息流可以由共同驱动因素产生。例：太阳风暴同时影响地球磁场与电网，电网数据对磁场的传递熵会很高，但电网没有“引起”磁场变化。真正的因果结论需要干预，而不只是条件统计。</div><p>相比 Granger 因果（假设线性自回归），传递熵是非参数的信息论量，能捕捉非线性有向信息。但要获得可靠估计，仍需足够样本与合适的近邻参数（参见第 25 章的估计器讨论）。</p></section>
 <section id="pid" aria-labelledby="s-pid"><h2 id="s-pid">部分信息分解（PID）</h2><p>两个预测源 X₁、X₂ 对目标 Y 的信息，可以分为四种角色：</p><ul><li><strong>冗余（Redundant）</strong>：两者都提供的相同信息（两个传感器测同一个温度）。</li><li><strong>独特（Unique）</strong>：只有某一个源能提供的信息。</li><li><strong>协同（Synergistic）</strong>：只有同时知道两者才能得到的信息（XOR）。</li></ul><p>形式上，总信息被拆成四项：</p><div class="math-equation" role="group" aria-label="部分信息分解"><div class="math-scroll" tabindex="0" role="region" aria-label="部分信息分解，可横向滚动"><math display="block" aria-label="X1与X2对Y的联合互信息等于冗余、两个独特信息与协同之和"><mi>I</mi><mo>(</mo><msub><mi>X</mi><mn>1</mn></msub><mo>,</mo><msub><mi>X</mi><mn>2</mn></msub><mo>;</mo><mi>Y</mi><mo>)</mo><mo>=</mo><mtext>Red</mtext><mo>+</mo><msub><mtext>Unq</mtext><mn>1</mn></msub><mo>+</mo><msub><mtext>Unq</mtext><mn>2</mn></msub><mo>+</mo><mtext>Syn</mtext></math></div><div class="eq-label">(27.3)</div></div><figure><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="pid27t pid27d" viewBox="0 0 920 300"><title id="pid27t">部分信息分解：冗余、独特与协同</title><desc id="pid27d">两个预测源 X₁、X₂ 对目标 Y 的总信息被分解为四块：两者共有的冗余信息、各自独有的信息、以及只有联合起来才能提供的协同信息。XOR 例子（Y=X₁⊕X₂）中总量为 1 bit 且全部是协同。</desc><rect x="1" y="1" width="918" height="298" rx="18" stroke="#dce8e4" stroke-width="1.5" fill="#fbfdfb"/><text x="28" y="36" font-family="system-ui,'PingFang SC',sans-serif" fill="#203035" font-size="20" font-weight="750">PID：总信息如何拆成四块</text><g font-family="system-ui,'PingFang SC',sans-serif" font-size="13"><rect x="150" y="70" width="200" height="150" rx="14" fill="#eef7f4" stroke="#147f80" opacity="0.85"/><rect x="330" y="70" width="200" height="150" rx="14" fill="#fff6ef" stroke="#d06d4d" opacity="0.7"/><text x="230" y="120" text-anchor="middle" fill="#147f80" font-weight="700">X₁ 独特</text><text x="450" y="120" text-anchor="middle" fill="#d06d4d" font-weight="700">X₂ 独特</text><text x="340" y="180" text-anchor="middle" fill="#7461ba" font-weight="700">冗余</text><text x="340" y="205" text-anchor="middle" fill="#53676d">两者共有</text><text x="340" y="95" text-anchor="middle" fill="#203035" font-weight="700">协同</text><text x="340" y="255" text-anchor="middle" fill="#53676d">只有联合可知（如 XOR）</text></g><text x="690" y="110" font-family="system-ui,'PingFang SC',sans-serif" fill="#203035" font-size="14">I(X₁,X₂;Y) =</text><text x="690" y="140" font-family="system-ui,'PingFang SC',sans-serif" fill="#53676d" font-size="13">Red + Unq₁ + Unq₂ + Syn</text><text x="690" y="180" font-family="system-ui,'PingFang SC',sans-serif" fill="#d06d4d" font-size="13">分解不唯一：</text><text x="690" y="202" font-family="system-ui,'PingFang SC',sans-serif" fill="#53676d" font-size="13">需要额外的合理性公理</text></svg><figcaption>PID 的四块分解。协同区域对应“只有联合可知”的信息，经典 XOR 例子 Y=X₁⊕X₂ 的总信息 1 bit 全部落在协同块。</figcaption></figure><div class="lab" data-lab="pid"><label for="lab27">选择预测源与目标的关系（0 到 3）</label><input id="lab27" type="range" min="0" max="3" step="1" value="2"><output for="lab27" aria-live="polite">XOR Y=X₁⊕X₂：Red=0，Unq₁=0，Unq₂=0，Syn=1 bit</output><p class="micro">四个经典例（教学示意，单位 bit）：复制（全冗余）、独特、XOR（全协同）、独立（无信息）。X₁、X₂ 均为均匀二元变量。</p></div><div class="note warning">式 (27.3) 的分解<strong>并不唯一</strong>：经典信息论没有提供足够的约束来确定唯一的四元分解。不同研究者提出不同的“合理性公理”，得到不同的 Red/Syn 取值。“PID 唯一性”本身就是一个开放问题。</div></section>
 <section id="dynamics" aria-labelledby="s-dynamics"><h2 id="s-dynamics">信息动力学与 Landauer 原理</h2><p>前面一直把熵、互信息当作静态量。一个正在兴起的方向是把它们当作<strong>动态系统的状态变量</strong>：若一个复杂系统由多个互相影响的组件构成，那么每个组件的熵、组件间的互信息、整体复杂度应当随时间按某种方程演化。刻画信息如何产生、流动和消亡，就是这个方向（<strong>信息动力学</strong>）的目标。</p><p>它与物理的联系来自 <strong>Landauer 原理</strong>：擦除 1 bit 信息至少消耗 k_B T ln2 的能量（k_B 为玻尔兹曼常数，T 为温度）。反过来，不可逆计算会产热。把信息流方程与热力学第二定律结合，可以得到信息—能量—熵之间更紧密的联系；这仍是一个<strong>发展中的框架</strong>，而不是像信道容量那样成熟的定理。</p><div class="note">开放问题一览（截至写作时）：干扰信道的一般容量、PID 唯一性、一般量子信道容量、语义信道容量的严格定义、信息动力学的完整数学基础。前四者均有部分结果但无一般解。</div></section>
-<section id="code" aria-labelledby="s-code"><h2 id="s-code">可测试的最小算例</h2><p>XOR 场景的 PID 分解（全协同）与独立场景（无信息）可用固定值断言（教学示意）：</p><pre><code>import math
-def h2(p): return 0.0 if p in (0,1) else -p*math.log2(p)-(1-p)*math.log2(1-p)
-# XOR: Y=X1 xor X2，X1,X2 均匀独立，Y 也均匀
-# 单独看 I(X1;Y)=0（先验），总信息 I(X1,X2;Y)=1 => 全为协同
-assert abs(h2(0.5) - 1.0) &lt; 1e-12        # I(X1,X2;Y)=1 bit
-assert abs(h2(0.5) - h2(0.5)) &lt; 1e-12    # 单独 I(X1;Y)=0 的对称性
-# 独立时总信息为 0
-assert abs(0.0) &lt; 1e-12</code></pre><p class="micro">以上只核对均匀二元变量的熵值与 XOR 的独立性，不构成对任意数据集的 PID 估计。</p></section>
+<section id="code" aria-labelledby="s-code"><h2 id="s-code">可测试的最小算例</h2><p>上节交互里的四个例子可以先写死四个联合分布，再用互信息直接算出 PID 的<strong>三个输入量</strong> I(X₁;Y)、I(X₂;Y)、I(X₁,X₂;Y)。下面的断言全部针对具体的概率表，任一处把分布写错都会真的失败：</p><pre><code>import math
+
+def H(ps):
+    return -sum(p * math.log2(p) for p in ps if p &gt; 0)
+
+def entropy(joint, keys):
+    # joint: [(x1, x2, y, p), ...]；返回 keys 指定变量的边缘熵
+    marg = {}
+    for row in joint:
+        k = tuple(row[i] for i in keys)
+        marg[k] = marg.get(k, 0) + row[3]
+    return H(marg.values())
+
+def mi(joint, a, y=(2,)):
+    return (entropy(joint, a) + entropy(joint, y)
+            - entropy(joint, tuple(a) + tuple(y)))
+
+cases = {
+    # 复制：X1=X2=S 完全相关，Y=S（全冗余）
+    "复制": [(s, s, s, 0.5) for s in (0, 1)],
+    # 独特：Y=X1，X2 独立（Unq₁）
+    "独特": [(a, b, a, 0.25) for a in (0, 1) for b in (0, 1)],
+    # XOR：Y=X1⊕X2（全协同）
+    "XOR":  [(a, b, a ^ b, 0.25) for a in (0, 1) for b in (0, 1)],
+    # 独立：Y 与 (X1,X2) 无关（无信息）
+    "独立": [(a, b, y, 0.125) for a in (0, 1) for b in (0, 1) for y in (0, 1)],
+}
+
+expected = {  # (I(X1;Y), I(X2;Y), I(X1,X2;Y))
+    "复制": (1, 1, 1), "独特": (1, 0, 1),
+    "XOR": (0, 0, 1), "独立": (0, 0, 0),
+}
+for name, joint in cases.items():
+    got = (mi(joint, (0,)), mi(joint, (1,)), mi(joint, (0, 1)))
+    assert all(abs(g - e) &lt; 1e-12 for g, e in zip(got, expected[name])), (name, got)
+
+# 关键区分：复制例子里 H(X1)=H(X2)=1，若误把两者当独立则 H(X1,X2) 会是 2
+rep = cases["复制"]
+assert abs(entropy(rep, (0,)) - 1.0) &lt; 1e-12
+assert abs(entropy(rep, (0, 1)) - 1.0) &lt; 1e-12   # 实际为 1：完全相关，可当反例用</code></pre><p class="micro">断言核对的是四个教学例子（X₁、X₂ 均匀二元）的三个互信息输入量，以及“复制”例子中 X₁、X₂ 的完全相关性；它不构成对任意数据集的 PID 估计。上面只算出 I_min＝min{I(X₁;Y), I(X₂;Y)} 这类冗余量的输入，Red 与 Syn 的具体分配仍取决于所选冗余公理；交互控件采用 Williams–Beer 的 I_min 口径，所以复制例 Red=1、XOR 例 Syn=1（单位 bit）。</p></section>
 <section id="sources" aria-labelledby="s-sources"><h2 id="s-sources">来源与延伸阅读</h2><ol class="references"><li>T. Schreiber (2000), <a href="https://doi.org/10.1103/PhysRevLett.85.461"><em>Measuring Information Transfer</em></a>, Phys. Rev. Lett. 85, 461：传递熵。</li><li>P. L. Williams &amp; R. D. Beer (2010), <a href="https://arxiv.org/abs/1004.2515"><em>Nonnegative Decomposition of Multivariate Information</em></a>, arXiv:1004.2515：部分信息分解。</li><li>M. A. Nielsen &amp; I. L. Chuang, <em>Quantum Computation and Quantum Information</em>：密度矩阵、冯·诺依曼熵与 Holevo 界。</li><li>R. Landauer (1961), <em>Irreversibility and Heat Generation in the Computing Process</em>, IBM J. Res. Dev.：Landauer 原理。</li><li><a href="https://onlinelibrary.wiley.com/doi/10.1002/0471200611.ch2">Cover &amp; Thomas, Elements of Information Theory</a>：互信息与数据处理不等式。</li></ol></section>
 </div>
 <nav class="chapter-nav" aria-label="相邻章节"><a href="26.html">← 第 26 章 · 语义信息论</a><a href="28.html">第 28 章 · 综合项目 →</a></nav>
