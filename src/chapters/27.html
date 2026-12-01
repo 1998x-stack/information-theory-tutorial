@@ -28,7 +28,7 @@ def H(ps):
     return -sum(p * math.log2(p) for p in ps if p &gt; 0)
 
 def entropy(joint, keys):
-    # joint: [(x1, x2, y, p), ...]；返回 keys 指定变量的边缘熵
+    # joint: [(x1, x2, y, p), ...]；返回指定变量的边缘熵
     marg = {}
     for row in joint:
         k = tuple(row[i] for i in keys)
@@ -47,7 +47,8 @@ cases = {
     # XOR：Y=X1⊕X2（全协同）
     "XOR":  [(a, b, a ^ b, 0.25) for a in (0, 1) for b in (0, 1)],
     # 独立：Y 与 (X1,X2) 无关（无信息）
-    "独立": [(a, b, y, 0.125) for a in (0, 1) for b in (0, 1) for y in (0, 1)],
+    "独立": [(a, b, y, 0.125)
+             for a in (0, 1) for b in (0, 1) for y in (0, 1)],
 }
 
 expected = {  # (I(X1;Y), I(X2;Y), I(X1,X2;Y))
@@ -56,12 +57,13 @@ expected = {  # (I(X1;Y), I(X2;Y), I(X1,X2;Y))
 }
 for name, joint in cases.items():
     got = (mi(joint, (0,)), mi(joint, (1,)), mi(joint, (0, 1)))
-    assert all(abs(g - e) &lt; 1e-12 for g, e in zip(got, expected[name])), (name, got)
+    want = expected[name]
+    assert all(abs(g - e) &lt; 1e-12 for g, e in zip(got, want)), (name, got)
 
-# 关键区分：复制例子里 H(X1)=H(X2)=1，若误把两者当独立则 H(X1,X2) 会是 2
+# 关键区分：复制例 H(X1)=H(X2)=1，若误当独立则 H(X1,X2) 会是 2
 rep = cases["复制"]
 assert abs(entropy(rep, (0,)) - 1.0) &lt; 1e-12
-assert abs(entropy(rep, (0, 1)) - 1.0) &lt; 1e-12   # 实际为 1：完全相关，可当反例用</code></pre><p class="micro">断言核对的是四个教学例子（X₁、X₂ 均匀二元）的三个互信息输入量，以及“复制”例子中 X₁、X₂ 的完全相关性；它不构成对任意数据集的 PID 估计。上面只算出 I_min＝min{I(X₁;Y), I(X₂;Y)} 这类冗余量的输入，Red 与 Syn 的具体分配仍取决于所选冗余公理；交互控件采用 Williams–Beer 的 I_min 口径，所以复制例 Red=1、XOR 例 Syn=1（单位 bit）。</p></section>
+assert abs(entropy(rep, (0, 1)) - 1.0) &lt; 1e-12  # 实为 1：完全相关</code></pre><p class="micro">断言核对的是四个教学例子（X₁、X₂ 均匀二元）的三个互信息输入量，以及“复制”例子中 X₁、X₂ 的完全相关性；它不构成对任意数据集的 PID 估计。上面只算出 I_min＝min{I(X₁;Y), I(X₂;Y)} 这类冗余量的输入，Red 与 Syn 的具体分配仍取决于所选冗余公理；交互控件采用 Williams–Beer 的 I_min 口径，所以复制例 Red=1、XOR 例 Syn=1（单位 bit）。</p></section>
 <section id="sources" aria-labelledby="s-sources"><h2 id="s-sources">来源与延伸阅读</h2><ol class="references"><li>T. Schreiber (2000), <a href="https://doi.org/10.1103/PhysRevLett.85.461"><em>Measuring Information Transfer</em></a>, Phys. Rev. Lett. 85, 461：传递熵。</li><li>P. L. Williams &amp; R. D. Beer (2010), <a href="https://arxiv.org/abs/1004.2515"><em>Nonnegative Decomposition of Multivariate Information</em></a>, arXiv:1004.2515：部分信息分解。</li><li>M. A. Nielsen &amp; I. L. Chuang, <em>Quantum Computation and Quantum Information</em>：密度矩阵、冯·诺依曼熵与 Holevo 界。</li><li>R. Landauer (1961), <em>Irreversibility and Heat Generation in the Computing Process</em>, IBM J. Res. Dev.：Landauer 原理。</li><li><a href="https://onlinelibrary.wiley.com/doi/10.1002/0471200611.ch2">Cover &amp; Thomas, Elements of Information Theory</a>：互信息与数据处理不等式。</li></ol></section>
 </div>
 <nav class="chapter-nav" aria-label="相邻章节"><a href="26.html">← 第 26 章 · 语义信息论</a><a href="28.html">第 28 章 · 综合项目 →</a></nav>
